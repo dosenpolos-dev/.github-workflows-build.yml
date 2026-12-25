@@ -1,0 +1,174 @@
+name: Bangun PDFCraft Pena
+
+# Membangun PdfCraft 0.23.2 untuk Android dengan kolom pencarian yang selalu tampak dan
+# bilah pena, pensil, stabilo, serta penghapus untuk stylus.
+# Sumber: storytold/pdfcraft (MIT/Apache-2.0) dan MostafaXS1/artcraft-android (MIT).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Kosongkan ruang disk
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
+
+      - name: Ambil builder Android v0.8.2
+        run: |
+          git clone --depth 1 --branch v0.8.2 https://github.com/MostafaXS1/artcraft-android.git builder
+          test "$(git -C builder rev-parse HEAD)" = 409039bbcf303b1f49b1e5c8a223c160c597b1ac
+
+      - name: Ambil PdfCraft 0.23.2
+        run: |
+          mkdir -p builder/source
+          git clone --depth 1 --branch v0.23.2 https://github.com/storytold/pdfcraft.git builder/source/pdfcraft
+          test "$(git -C builder/source/pdfcraft rev-parse HEAD)" = 1955e5635f37405e001a086eb00f06762d3296a7
+
+      - name: Siapkan kolom pencarian dan bilah pena
+        working-directory: builder
+        run: |
+          base64 -d <<'PATCH' | xz -d > pdfcraft-pena.patch
+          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
+          PATCH
+          echo "414a5d713d2a7a87cc12567bedf8506a6b3214098c26aff77838f6c91db83e9d  pdfcraft-pena.patch" | sha256sum -c
+          python3 - <<'PY'
+          # Dijalankan di akar repositori builder: menyiapkan builder untuk PDFCraft Pena.
+          from pathlib import Path
+
+
+          def ganti(path, old, new):
+              p = Path(path)
+              s = p.read_text()
+              assert s.count(old) == 1, (path, old, s.count(old))
+              p.write_text(s.replace(old, new))
+
+
+          # Patch PDFCraft dipasang sesudah semua perbaikan milik builder sendiri.
+          ganti(
+              "lib/build-common.sh",
+              "\nvendor_dependencies\n",
+              "\nvendor_dependencies\ngit -C \"$ROOT/$SRC\" apply --whitespace=nowarn \"$ROOT/pdfcraft-pena.patch\"\n",
+          )
+
+          WINIT = "vendor/winit/src/platform_impl/android/mod.rs"
+          # Titik stylus di antara dua bingkai ikut dikirim, supaya goresan cepat tidak patah-patah.
+          # Jari yang menempel bersama stylus (telapak) tidak dikirim.
+          ganti(
+              WINIT,
+              "                                let touch_id = if is_stylus_pointer {\n",
+              "                                if any_stylus && !is_stylus_pointer {\n"
+              "                                    continue;\n"
+              "                                }\n"
+              "                                // The side button or the eraser end: marked on the pressure.\n"
+              "                                let eraser = if is_stylus_pointer\n"
+              "                                    && (matches!(pointer.tool_type(), ToolType::Eraser)\n"
+              "                                        || motion_event.button_state().stylus_primary()\n"
+              "                                        || motion_event.button_state().secondary())\n"
+              "                                {\n"
+              "                                    2.0\n"
+              "                                } else {\n"
+              "                                    0.0\n"
+              "                                };\n"
+              "                                if is_stylus_pointer && phase == event::TouchPhase::Moved {\n"
+              "                                    for past in pointer.history() {\n"
+              "                                        callback(\n"
+              "                                            event::Event::WindowEvent {\n"
+              "                                                window_id,\n"
+              "                                                event: event::WindowEvent::Touch(event::Touch {\n"
+              "                                                    device_id,\n"
+              "                                                    phase,\n"
+              "                                                    location: PhysicalPosition { x: past.x() as _, y: past.y() as _ },\n"
+              "                                                    id: (pointer.pointer_id() as u64) | (1u64 << 32),\n"
+              "                                                    force: Some(Force::Normalized(past.pressure() as f64 + eraser)),\n"
+              "                                                }),\n"
+              "                                            },\n"
+              "                                            self.window_target(),\n"
+              "                                        );\n"
+              "                                    }\n"
+              "                                }\n"
+              "                                let touch_id = if is_stylus_pointer {\n",
+          )
+          ganti(WINIT, "force: Some(Force::Normalized(pointer.pressure() as f64)),", "force: Some(Force::Normalized(pointer.pressure() as f64 + eraser)),")
+
+          # Telapak yang lebih dulu menempel tidak membuat goresan stylus dianggap gerakan dua jari.
+          ganti(
+              "vendor/egui-winit/src/lib.rs",
+              "        // Keep track of which fingers make up the current gesture. A finger we have not seen before\n",
+              "        // A stylus landing ends whatever a resting palm began: its stroke is a gesture of its own.\n"
+              "        if touch.phase == winit::event::TouchPhase::Started && touch.id & (1u64 << 32) != 0 {\n"
+              "            self.gesture_touch_ids.clear();\n"
+              "            self.gesture_was_multi_finger = false;\n"
+              "            self.pending_pointer_down = None;\n"
+              "            self.hold_to_right_click = None;\n"
+              "            if self.pointer_touch_id.take().is_some() {\n"
+              "                self.pointer_pos_in_points = None;\n"
+              "                self.egui_input.events.push(egui::Event::PointerGone);\n"
+              "            }\n"
+              "        }\n\n"
+              "        // Keep track of which fingers make up the current gesture. A finger we have not seen before\n",
+          )
+
+          # Telapak ditambah satu titik stylus bukan ketukan dua jari (Undo).
+          ganti(
+              "templates/android/touch_gestures.rs",
+              "        if let Event::Touch { id, phase, pos, .. } = *event {\n            match phase {\n                egui::TouchPhase::Start => {\n                    if state.down.is_empty() {\n",
+              "        if let Event::Touch { id, phase, pos, .. } = *event {\n            if id.0 & (1 << 32) != 0 {\n                state.down.clear();\n                state.start_time = None;\n                continue;\n            }\n            match phase {\n                egui::TouchPhase::Start => {\n                    if state.down.is_empty() {\n",
+          )
+          PY
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - run: pip install --upgrade pillow
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: |
+          sudo mkdir -p /opt/jdk
+          sudo ln -s "$JAVA_HOME" /opt/jdk/temurin-21
+
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
+          targets: aarch64-linux-android
+
+      - name: Pasang cargo-ndk dan pilih NDK
+        run: |
+          mkdir -p "$HOME/.cargo/bin"
+          curl -fsSL https://github.com/bbqsrc/cargo-ndk/releases/download/v4.1.2/cargo-ndk-x86_64-unknown-linux-musl-v4.1.2.tgz | tar -xz --strip-components=1 -C "$HOME/.cargo/bin"
+          NDK=$(find "$ANDROID_HOME/ndk" -maxdepth 1 -mindepth 1 -name "27.*" -type d | sort -V | tail -n 1)
+          test -n "$NDK" || NDK=$(find "$ANDROID_HOME/ndk" -maxdepth 1 -mindepth 1 -type d | grep -v "/30\." | sort -V | tail -n 1)
+          {
+            echo "ANDROID_NDK_HOME=$NDK"
+            echo "NDK_HOME=$NDK"
+            echo "ARTCRAFT_ABIS=arm64-v8a"
+            echo "ARTCRAFT_BUILD_TOOLS_VERSION=35.0.0"
+          } >> "$GITHUB_ENV"
+
+      - name: Bangun APK
+        working-directory: builder
+        env:
+          GIT_LFS_SKIP_SMUDGE: '1'
+          CARGO_PROFILE_RELEASE_OPT_LEVEL: '3'
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '1'
+          CARGO_PROFILE_RELEASE_LTO: thin
+          CARGO_PROFILE_RELEASE_DEBUG: 'false'
+        run: |
+          bash build.sh -pdfcraft --noupdate "-appname=PDFCraft Pena" -packagename=com.artcraft.pdfcraft.pena
+          ls -la output
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: PDFCraft-Pena-APK
+          path: builder/output/*.apk
+          if-no-files-found: error
